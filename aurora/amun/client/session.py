@@ -397,9 +397,9 @@ class AmunSession(APISession):
             scenarios with weather years, or the uploaded generation wind types. Valuations run in this mode can download
             the additional full-horizon files with `AmunSession.get_valuation_files`.
         - **lossSource** (str, optional): "scalar" (default) uses the losses* fields above. "template" applies the
-            time-varying losses from an uploaded loss template instead (requires **fullHorizonMode** = True and **lossFileId**).
+            time-varying losses from an uploaded loss file instead (requires **fullHorizonMode** = True and **lossFileId**).
             In template mode the scalar losses* fields are stored but have no effect.
-        - **lossFileId** (str, optional): The id of a loss template returned by `AmunSession.upload_loss_template`.
+        - **lossFileId** (str, optional): The id of a loss file returned by `AmunSession.upload_loss_file`.
             Only used when **lossSource** is "template".
 
         Additional parameters that are specific to a wind type will be required. Please look at the parameters section of SDK Reference documentation and
@@ -689,45 +689,68 @@ class AmunSession(APISession):
         log.debug(f"Saved valuation {valuation_id} '{format}' results to '{save_to}'")
         return save_to
 
+    def download_loss_template(self, save_to):
+        """Downloads the blank Amun Loss Template (.xlsx). Fill it in and upload it with
+        `AmunSession.upload_loss_file` to apply time-varying losses.
+
+        Args:
+            save_to (string): The file path to write the workbook to (parent directories are created).
+
+        Returns:
+            The path written to.
+        """
+        url = f"{self.base_url}/losses/template"
+        content = self._get_bytes_request(
+            url, params={"format": "excel"}, accept="application/vnd.openxmlformats"
+        )
+        if content.startswith(b"UEsDB"):
+            # Fallback: the workbook arrived base64-encoded ("UEsDB" is base64 of the zip header "PK\x03\x04").
+            content = base64.b64decode(content)
+        Path(save_to).parent.mkdir(parents=True, exist_ok=True)
+        with open(save_to, "wb") as file:
+            file.write(content)
+        log.debug(f"Saved the Amun Loss Template to '{save_to}'")
+        return save_to
+
     def upload_loss_file(self, file_path, name):
         """Uploads an Excel (.xlsx) loss file, based on the Amun Loss Template, for time-varying losses.
 
-        The template's content is validated when a valuation using it runs, not on upload.
-        Templates are immutable: to change one, upload a new template and point the valuation at it.
+        The file's content is validated when a valuation using it runs, not on upload.
+        Loss files are immutable: to change one, upload a new loss file and point the valuation at it.
 
         Args:
-            file_path (string): Path to the .xlsx loss template.
-            name (string): A human readable name. Must be unique among your non-deleted loss templates.
+            file_path (string): Path to the .xlsx loss file (see `AmunSession.download_loss_template`).
+            name (string): A human readable name. Must be unique among your non-deleted loss files.
 
         Returns:
-            A dictionary with the template's **id** and **name**. Use the id as **lossFileId** on a valuation
+            A dictionary with the loss file's **id** and **name**. Use the id as **lossFileId** on a valuation
             (see `AmunSession.create_valuation`).
         """
-        url = f"{self.base_url}/loss-files"
+        url = f"{self.base_url}/losses/uploads"
         return self._post_file_request(url, file_path, params={"name": name})
 
     def get_loss_files(self):
-        """Lists your loss templates, newest first."""
-        url = f"{self.base_url}/loss-files"
+        """Lists your loss files, newest first."""
+        url = f"{self.base_url}/losses/uploads"
         return self._get_request(url)
 
     def delete_loss_file(self, loss_file_id):
         """Deletes a loss file.
 
         Note:
-            Valuations that use a deleted template can no longer be run.
+            Valuations that use a deleted loss file can no longer be run.
 
         Args:
             loss_file_id (string): The id of the loss file to delete.
         """
-        url = f"{self.base_url}/loss-files/{loss_file_id}"
+        url = f"{self.base_url}/losses/uploads/{loss_file_id}"
         return self._del_request(url)
 
     def get_valuation_files(self, valuation_id):
         """Lists the additional full-horizon files produced for a valuation run with **fullHorizonMode**.
 
         The files are: site_out_granular.csv, site_out_hourly.csv, central_year_hourly.csv,
-        central_year_granular.csv and, for loss template valuations, loss_schedule.csv.
+        central_year_granular.csv and, for valuations using a loss file, loss_schedule.csv.
         They are provided in the wind output model's raw format (two header rows, the second holding units).
 
         The valuation must already have been calculated (see `AmunSession.get_valuation_results`).

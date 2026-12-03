@@ -1,12 +1,13 @@
-"""Live tests for loss templates and full-horizon valuation files.
+"""Live tests for loss files and full-horizon valuation files.
 
 These hit the real API and are skipped unless AMUN_FULL_HORIZON_TESTS=1 is set. They also need:
-- AMUN_LOSS_TEMPLATE_PATH: path to an .xlsx loss template (based on the Amun Loss Template)
+- AMUN_LOSS_FILE_PATH: path to an .xlsx loss file (based on the Amun Loss Template)
 - AMUN_FULL_HORIZON_SCENARIO: a non-historic scenario without weather years in AMUN_FULL_HORIZON_REGION
 - AMUN_FULL_HORIZON_REGION (optional, defaults to "deu")
 """
 import logging
 import os
+import zipfile
 from datetime import datetime
 
 import pytest
@@ -36,24 +37,29 @@ def amun_session():
 
 
 @pytest.fixture
-def template_path():
-    return os.environ["AMUN_LOSS_TEMPLATE_PATH"]
+def loss_file_path():
+    return os.environ["AMUN_LOSS_FILE_PATH"]
 
 
-def test_upload_list_and_delete_loss_template(amun_session, template_path):
-    name = f"SDK test loss template {datetime.now()}"
-    loss_template = amun_session.upload_loss_template(template_path, name)
-    assert loss_template["name"] == name
-
-    listed_ids = [t["id"] for t in amun_session.get_loss_templates()]
-    assert loss_template["id"] in listed_ids
-
-    amun_session.delete_loss_template(loss_template["id"])
-    listed_ids = [t["id"] for t in amun_session.get_loss_templates()]
-    assert loss_template["id"] not in listed_ids
+def test_download_loss_template(amun_session, tmp_path):
+    path = amun_session.download_loss_template(str(tmp_path / "Amun Loss Template.xlsx"))
+    assert zipfile.is_zipfile(path)
 
 
-def test_full_horizon_valuation_files(amun_session, template_path, tmp_path):
+def test_upload_list_and_delete_loss_file(amun_session, loss_file_path):
+    name = f"SDK test loss file {datetime.now()}"
+    loss_file = amun_session.upload_loss_file(loss_file_path, name)
+    assert loss_file["name"] == name
+
+    listed_ids = [f["id"] for f in amun_session.get_loss_files()]
+    assert loss_file["id"] in listed_ids
+
+    amun_session.delete_loss_file(loss_file["id"])
+    listed_ids = [f["id"] for f in amun_session.get_loss_files()]
+    assert loss_file["id"] not in listed_ids
+
+
+def test_full_horizon_valuation_files(amun_session, loss_file_path, tmp_path):
     region = os.environ.get("AMUN_FULL_HORIZON_REGION", "deu")
     scenario = get_scenario_by_name(
         amun_session.get_scenarios(region), os.environ["AMUN_FULL_HORIZON_SCENARIO"]
@@ -63,8 +69,8 @@ def test_full_horizon_valuation_files(amun_session, template_path, tmp_path):
         results_list=amun_session.get_turbines(),
         error="with name 'Siemens SWT-4.0-130'",
     )
-    loss_template = amun_session.upload_loss_template(
-        template_path, f"SDK test loss template {datetime.now()}"
+    loss_file = amun_session.upload_loss_file(
+        loss_file_path, f"SDK test loss file {datetime.now()}"
     )
     valuation = amun_session.create_valuation(
         {
@@ -82,7 +88,7 @@ def test_full_horizon_valuation_files(amun_session, template_path, tmp_path):
             "usePowerCurveSmoothing": True,
             "fullHorizonMode": True,
             "lossSource": "template",
-            "lossFileId": loss_template["id"],
+            "lossFileId": loss_file["id"],
         }
     )
     try:
@@ -102,4 +108,4 @@ def test_full_horizon_valuation_files(amun_session, template_path, tmp_path):
         assert all(os.path.getsize(p) > 0 for p in paths)
     finally:
         amun_session.delete_valuation(valuation["id"])
-        amun_session.delete_loss_template(loss_template["id"])
+        amun_session.delete_loss_file(loss_file["id"])

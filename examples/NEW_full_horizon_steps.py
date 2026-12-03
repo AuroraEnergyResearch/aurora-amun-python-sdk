@@ -1,16 +1,16 @@
-"""Shared steps for the full-horizon / loss template examples.
+"""Shared steps for the full-horizon / loss file examples.
 
 The runnable scripts are:
-- upload_loss_template.py
-- list_loss_templates.py
-- run_full_horizon_valuation.py
-- download_valuation_outputs.py
-- download_full_horizon_files.py
-- full_horizon_loss_template_e2e.py (chains all of the above)
+- NEW_download_loss_template.py (the blank Amun Loss Template to fill in)
+- NEW_upload_loss_file.py
+- NEW_list_loss_files.py
+- NEW_run_full_horizon_valuation.py
+- NEW_download_valuation_outputs.py
+- NEW_download_full_horizon_files.py
 - NEW_visualise_full_horizon_losses.py (charts the downloaded files to check the losses;
   needs `pip install pandas plotly`)
 
-Run them from the repository root, e.g. `python examples/upload_loss_template.py`.
+Run them from the repository root, e.g. `python examples/NEW_upload_loss_file.py`.
 The API base URL and token are picked up from AURORA_API_BASE_URL / AURORA_API_KEY
 (or ~/.aurora-api-key), as for every other example. For convenience they are also read
 from the gitignored file examples/.env.local (see examples/.env.local.example).
@@ -64,7 +64,7 @@ def setup_file_and_console_loggers(file_name):
 
 
 def generate_loss_file_name():
-    return f"SDK-uploaded loss template {datetime.now():%Y-%m-%d %H-%M-%S}"
+    return f"SDK-uploaded loss file {datetime.now():%Y-%m-%d %H-%M-%S}"
 
 
 def upload_loss_file(session: AmunSession, loss_file_path, loss_file_name):
@@ -76,7 +76,7 @@ def upload_loss_file(session: AmunSession, loss_file_path, loss_file_name):
 
 
 def create_full_horizon_valuation(
-    session: AmunSession, loss_template_id, region, scenario_name
+    session: AmunSession, loss_file_id, region, scenario_name
 ):
     scenario = get_scenario_by_name(session.get_scenarios(region), scenario_name)
     turbine = get_single_value_form_list(
@@ -88,7 +88,7 @@ def create_full_horizon_valuation(
     valuation_parameters = {
         "windType": "era5",
         "name": f"SDK Full Horizon Wind Farm {datetime.now()}",
-        "description": "Full-horizon valuation with a loss template, created by the SDK",
+        "description": "Full-horizon valuation with a loss file, created by the SDK",
         "longitude": "9",
         "latitude": "51",
         "turbineModelId": turbine["id"],
@@ -99,10 +99,10 @@ def create_full_horizon_valuation(
         "scenarioId": scenario["id"],
         "useReanalysisCorrection": False,
         "usePowerCurveSmoothing": True,
-        # New: time-varying losses from a loss template over the full horizon
+        # New: time-varying losses from a loss file over the full horizon
         "fullHorizonMode": True,
         "lossSource": "template",
-        "lossFileId": loss_template_id,
+        "lossFileId": loss_file_id,
     }
 
     valuation = session.create_valuation(valuation_parameters)

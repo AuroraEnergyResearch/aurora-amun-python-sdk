@@ -6,8 +6,9 @@ description: Whats new in the SDK
 
 ## Unreleased
 
-- Full-horizon valuations and time-varying losses from Excel loss templates. [Example Here](Examples/Valuations/full-horizon-loss-templates)
-  - New `upload_loss_template`, `get_loss_templates` and `delete_loss_template`.
+- Full-horizon valuations and time-varying losses from uploaded Excel loss files. [Example Here](Examples/Valuations/full-horizon-loss-files)
+  - New `download_loss_template` for the blank Amun Loss Template.
+  - New `upload_loss_file`, `get_loss_files` and `delete_loss_file`.
   - New `get_valuation_files` and `download_valuation_files` for the additional full-horizon files.
   - `create_valuation` documents the `fullHorizonMode`, `lossSource` and `lossFileId` fields.
   - `get_valuation_results` takes an optional `save_to` path, needed for the `excel` format.

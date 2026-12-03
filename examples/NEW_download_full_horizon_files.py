@@ -1,6 +1,6 @@
 """Step 4: download the additional full-horizon files from WOS to out/<valuation id>/full_horizon/.
 
-The valuation must already have been calculated (run download_valuation_outputs.py first).
+The valuation must already have been calculated (run NEW_download_valuation_outputs.py first).
 """
 from aurora.amun.client.session import AmunSession
 
@@ -11,7 +11,7 @@ from NEW_full_horizon_steps import (
 )
 
 # --- EDIT ME -----------------------------------------------------------------
-VALUATION_ID = 0  # id from run_full_horizon_valuation.py
+VALUATION_ID = 0  # id from NEW_run_full_horizon_valuation.py
 # -----------------------------------------------------------------------------
 
 

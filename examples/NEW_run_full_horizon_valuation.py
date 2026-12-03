@@ -1,7 +1,7 @@
-"""Step 2: create a full-horizon valuation that uses a loss template for time-varying losses.
+"""Step 2: create a full-horizon valuation that uses a loss file for time-varying losses.
 
 The valuation is only created here; it is calculated when its outputs are first requested
-(step 3, download_valuation_outputs.py). It is not deleted.
+(step 3, NEW_download_valuation_outputs.py). It is not deleted.
 """
 from aurora.amun.client.session import AmunSession
 

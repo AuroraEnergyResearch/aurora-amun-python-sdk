@@ -11,7 +11,7 @@ from NEW_full_horizon_steps import (
 )
 
 # --- EDIT ME -----------------------------------------------------------------
-VALUATION_ID = 0  # id from run_full_horizon_valuation.py
+VALUATION_ID = 0  # id from NEW_run_full_horizon_valuation.py
 HOURLY_DATA = False  # requires the hourly data permission
 # -----------------------------------------------------------------------------
 

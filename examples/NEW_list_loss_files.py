@@ -1,4 +1,4 @@
-"""List your available loss templates (newest first) to find the id for a valuation run."""
+"""List your available loss files (newest first) to find the id for a valuation run."""
 from aurora.amun.client.session import AmunSession
 
 from NEW_full_horizon_steps import load_local_env, setup_file_and_console_loggers
@@ -6,7 +6,7 @@ from NEW_full_horizon_steps import load_local_env, setup_file_and_console_logger
 
 def main():
     load_local_env()
-    setup_file_and_console_loggers("list_loss_templates.log")
+    setup_file_and_console_loggers("list_loss_files.log")
     session = AmunSession()
     loss_files = session.get_loss_files()
     if not loss_files:

@@ -3,7 +3,7 @@
 Reads out/<valuation id>/full_horizon/*.csv (downloading them first if missing) and
 writes a self-contained interactive report to out/<valuation id>/loss_report_<id>.html.
 
-Only valuations run with a loss template are supported (they include loss_schedule.csv).
+Only valuations run with a loss file are supported (they include loss_schedule.csv).
 
 Charts:
 1. Loss schedule over the forecast window (wake, external, combined).
@@ -37,7 +37,7 @@ from NEW_full_horizon_steps import (
 )
 
 # --- EDIT ME -----------------------------------------------------------------
-VALUATION_ID = 88067  # id from run_full_horizon_valuation.py
+VALUATION_ID = 88067  # id from NEW_run_full_horizon_valuation.py
 ZOOM_START = None  # local time, e.g. "2030-01-01"; None = start of the forecast
 ZOOM_DAYS = 14
 # -----------------------------------------------------------------------------
