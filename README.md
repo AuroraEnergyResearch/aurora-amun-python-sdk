@@ -4,7 +4,7 @@ A Python SDK for interacting with Amun.
 
 ## Installation
 
-Minimum Python version required is 3.8.
+Minimum Python version required is 3.10.
 
 ```powershell
 pip install git+https://github.com/AuroraEnergyResearch/aurora-amun-python-sdk
