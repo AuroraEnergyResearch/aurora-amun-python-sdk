@@ -734,6 +734,29 @@ class AmunSession(APISession):
         url = f"{self.base_url}/losses/uploads"
         return self._get_request(url)
 
+    def download_loss_file(self, loss_file_id, save_to):
+        """Downloads an uploaded loss file (.xlsx), exactly as it was uploaded.
+
+        Deleted loss files can still be downloaded, since valuations may still reference them.
+
+        Args:
+            loss_file_id (string): The id of the loss file (see `AmunSession.get_loss_files`).
+            save_to (string): The file path to write the workbook to (parent directories are created).
+
+        Returns:
+            The path written to.
+        """
+        url = f"{self.base_url}/losses/uploads/{loss_file_id}/download"
+        content = self._get_bytes_request(url, accept="application/vnd.openxmlformats")
+        if content.startswith(b"UEsDB"):
+            # Fallback: the workbook arrived base64-encoded ("UEsDB" is base64 of the zip header "PK\x03\x04").
+            content = base64.b64decode(content)
+        Path(save_to).parent.mkdir(parents=True, exist_ok=True)
+        with open(save_to, "wb") as file:
+            file.write(content)
+        log.debug(f"Saved loss file {loss_file_id} to '{save_to}'")
+        return save_to
+
     def delete_loss_file(self, loss_file_id):
         """Deletes a loss file.
 

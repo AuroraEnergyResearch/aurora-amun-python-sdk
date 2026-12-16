@@ -59,6 +59,23 @@ def test_upload_list_and_delete_loss_file(amun_session, loss_file_path):
     assert loss_file["id"] not in listed_ids
 
 
+def test_download_loss_file_returns_the_uploaded_bytes(amun_session, loss_file_path, tmp_path):
+    loss_file = amun_session.upload_loss_file(loss_file_path, f"SDK test loss file {datetime.now()}")
+    with open(loss_file_path, "rb") as file:
+        uploaded = file.read()
+    try:
+        path = amun_session.download_loss_file(loss_file["id"], str(tmp_path / "downloaded.xlsx"))
+        with open(path, "rb") as file:
+            assert file.read() == uploaded
+    finally:
+        amun_session.delete_loss_file(loss_file["id"])
+
+    # Deleted loss files stay downloadable, since valuations may still reference them.
+    path = amun_session.download_loss_file(loss_file["id"], str(tmp_path / "deleted.xlsx"))
+    with open(path, "rb") as file:
+        assert file.read() == uploaded
+
+
 def test_full_horizon_valuation_files(amun_session, loss_file_path, tmp_path):
     region = os.environ.get("AMUN_FULL_HORIZON_REGION", "deu")
     scenario = get_scenario_by_name(

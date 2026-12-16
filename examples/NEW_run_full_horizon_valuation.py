@@ -14,7 +14,7 @@ from NEW_full_horizon_steps import (
 )
 
 # --- EDIT ME -----------------------------------------------------------------
-LOSS_FILE_ID = "903eafd6-f466-4536-813a-d7e140561be4"
+LOSS_FILE_ID = "80cdf715-64e7-423b-a161-d297492ce491"
 REGION = "deu"
 # Must be a non-historic scenario without weather years, covering whole months within 01/2019-12/2070
 SCENARIO_NAME = "Germany Q3 26 (Central)"
