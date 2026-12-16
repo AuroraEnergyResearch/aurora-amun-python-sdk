@@ -12,6 +12,7 @@ snapshots['test_v1_and_v2_calculations result_v1'] = {
         'smoothingCoefficient': 0
     },
     'parameters': {
+        'baseWindProfile': None,
         'hubHeight': 90,
         'latitude': -22.71539,
         'loadFactorRequestId': 'SNAPSHOT',
